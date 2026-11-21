@@ -1,0 +1,42 @@
+id = "e4mc"
+name = "E4MC"
+version = "1.0.0"
+description = """Exact 1:1 Rust port of [e4mc](https://github.com/vgskye/e4mc-minecraft-architectury)
+(MIT, vgskye), with the relay's control protocol taken 1:1 from quiclime (MIT OR
+Apache-2.0, also vgskye). Open your Horizon world to friends through the e4mc relay:
+when you open a world to LAN, the session asks the e4mc broker for the best relay,
+connects over QUIC (ALPN quiclime, netty's transport settings), sends probe and
+domain-assignment on the control stream, and bridges every stream the relay opens to
+your world's local listener; friends join your domain as a normal server address.
+
+The mod API wires the original's four config toggles (hide_domain_in_chat,
+use_broker, host_enabled, use_whitelist) as settings on the Options > Mods page with
+the same defaults; the broker URL, relay host and port, the local target and the
+dialtone entries stay config-file entries at config/e4mc/config.json (same fields and
+defaults as the original's TOML). Commands: /e4mc stop, /e4mc doctor, /e4mc restart
+and /e4mc conninfo <player>, feedback texts from the original's lang file.
+
+Known seams (engine-stage; tracked):
+- the in-chat domain-assigned message (click-to-copy, click-to-stop) has no surface
+  from the session thread; the domain lands in the game log instead.
+- the dialtone (Iroh peer-to-peer) transport, its sidecar ticket flow and
+  /e4mc conninfo's dialtone diagnostics are unported; conninfo answers with a
+  failure note.
+- /e4mc doctor runs synchronously in the command instead of on the original's
+  daemon thread.
+
+Licences: MIT (LICENSE, e4mc); quiclime is MIT OR Apache-2.0 and ships as
+LICENSE-QUICLIME-MIT and LICENSE-QUICLIME-APACHE. Sources:
+https://github.com/Sparticle62ops/horizon-e4mc
+"""
+authors = ["vgskye", "sparticle"]
+license = "MIT"
+homepage = "https://github.com/Sparticle62ops/horizon-e4mc"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "f00125f61f794aaa3d4e950d301f353b35b6ee3d"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"

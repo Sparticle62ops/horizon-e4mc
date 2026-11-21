@@ -1,32 +1,43 @@
-# e4mc for Horizon
+# horizon-mod-e4mc
 
-Open your Horizon world to friends without port forwarding: the mod asks the
-e4mc relay for a short domain, friends join it, and every connection rides a
-QUIC stream through the relay into your world. A Rust port of
-[e4mc](https://github.com/vgskye/e4mc-minecraft-architectury) (MIT, by vgskye
-and contributors); the relay protocol follows
-[e4mc-quiclime](https://github.com/vgskye/e4mc-quiclime) (Apache-2.0).
+Exact 1:1 Rust port of [e4mc](https://github.com/vgskye/e4mc-minecraft-architectury)
+(v1.0.0, MIT, vgskye), built on the Horizon mod API. The relay's control protocol is
+1:1 with quiclime (MIT OR Apache-2.0, vgskye), which carries its own licence files in
+this package.
 
-## Status and degradations
+## What maps where
 
-- The relay session is ported: broker lookup (or a hard-coded relay), the QUIC
-  control channel (ALPN `quiclime`, JSON kind-tagged messages: probe,
-  capabilities, domain assignment), and the stream-to-TCP bridge that carries a
-  joining player to the hosted world's local listener.
-- `/e4mc stop`, `/e4mc restart`, `/e4mc doctor`, `/e4mc conninfo` and the
-  dedicated-command restore (ban/pardon/whitelist) come with the hook wiring.
-- Dialtone (Iroh peer-to-peer) transport is not ported yet: joining rides the
-  relay only.
-- The original's Minecraft-only mixins (server address resolution, whitelist
-  patches) are replaced by Horizon's own connection path.
+| upstream | port |
+|---|---|
+| `QuiclimeSession.java` | `src/session.rs` |
+| quiclime `src/proto.rs` + `ControlMessageCodec` varint framing | `src/proto.rs` |
+| `Config.java` | `src/config.rs` |
+| `Doctor.java` | `src/doctor.rs` |
+| `E4mcClient.java` (lifecycle, commands, chat mirror) | `src/lib.rs` |
 
-## Config
+## The mod API wiring
 
-`<config dir>/e4mc/config.json` (same defaults as the original's TOML): broker
-on by default (`https://broker.e4mc.link/getBestRelay`), fallback relay
-`test.e4mc.link:25575`, and `local_target` for where joining connections land.
+- Settings: `hide_domain_in_chat`, `use_broker`, `host_enabled`, `use_whitelist`,
+  same defaults as the original's TOML; the broker URL, relay host/port, local
+  target and dialtone entries stay in `config/e4mc/config.json`.
+- Lifecycle: `server_about_to_start` starts the session on an integrated (LAN)
+  server; `server_stopped` stops it.
+- Commands: `/e4mc stop`, `/e4mc doctor`, `/e4mc restart`, `/e4mc conninfo
+  <player>` on the server command hooks, feedback texts from the original's lang
+  file.
+
+## Seams
+
+- The in-chat domain-assigned message (click-to-copy, click-to-stop) has no surface
+  from the session thread; the domain lands in the game log instead.
+- The dialtone (Iroh peer-to-peer) transport, its sidecar ticket flow and
+  `/e4mc conninfo`'s dialtone diagnostics are unported; conninfo answers with a
+  failure note.
+- `/e4mc doctor` runs synchronously in the command instead of on the original's
+  daemon thread.
 
 ## Licence
 
-MIT, like the original. e4mc is by vgskye and contributors; this port keeps
-their notices and credits them for the design.
+MIT for the e4mc port (see `LICENSE`, the original's text); quiclime is MIT OR
+Apache-2.0 and ships as `LICENSE-QUICLIME-MIT` and `LICENSE-QUICLIME-APACHE`.
+Upstream: https://github.com/vgskye/e4mc-minecraft-architectury
