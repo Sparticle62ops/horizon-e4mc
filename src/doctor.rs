@@ -2,9 +2,11 @@
 //! exception, the natives CDN test, the broker API test and the relay HTTP
 //! ping, section for section in the original's order.
 
+#[cfg(not(target_arch = "wasm32"))]
 use crate::session::{self, Session};
 
 // java: Doctor.doctor() — the report body.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn build_report(session: Option<&Session>) -> String {
     let mut result = String::new();
     result.push_str("e4mc doctor report:\n");

@@ -25,8 +25,9 @@
 pub mod config;
 pub mod doctor;
 pub mod proto;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod session;
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 pub mod tests;
 
 use std::path::PathBuf;
@@ -38,6 +39,7 @@ use mod_api::{
     SettingSpec, Text,
 };
 
+#[cfg(not(target_arch = "wasm32"))]
 static SESSION: OnceLock<RwLock<Arc<session::Session>>> = OnceLock::new();
 
 pub fn game_dir() -> PathBuf {
@@ -50,6 +52,7 @@ pub fn config_path() -> PathBuf {
     game_dir().join("config").join("e4mc").join("config.json")
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn session() -> Arc<session::Session> {
     let holder = SESSION.get_or_init(|| {
         RwLock::new(session::Session::new(config::Config::load(&config_path())))
@@ -57,6 +60,7 @@ fn session() -> Arc<session::Session> {
     holder.read().expect("session cell not poisoned").clone()
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn swap_session(config: config::Config) {
     let holder = SESSION.get_or_init(|| {
         RwLock::new(session::Session::new(config::Config::load(&config_path())))
@@ -109,6 +113,7 @@ impl mod_api::Hooks for Mod {
             config.use_whitelist = value;
         }
         config.save(&config_path());
+        #[cfg(not(target_arch = "wasm32"))]
         session().set_config(config);
     }
 
@@ -120,12 +125,14 @@ impl mod_api::Hooks for Mod {
         event: &mut ServerAboutToStartEvent,
     ) {
         if !event.dedicated {
+            #[cfg(not(target_arch = "wasm32"))]
             session().start_async();
         }
     }
 
     /// java: the session rides the server's lifecycle.
     fn server_stopped(&self, _host: &mut dyn ServerHost, _event: &mut ServerStoppedEvent) {
+        #[cfg(not(target_arch = "wasm32"))]
         session().stop();
     }
 
@@ -156,6 +163,7 @@ impl mod_api::Hooks for Mod {
             return Flow::Continue;
         }
         match invocation.literals[1].as_str() {
+            #[cfg(not(target_arch = "wasm32"))]
             "stop" => {
                 let current = session();
                 if current.state() != session::State::Stopped {
@@ -166,6 +174,7 @@ impl mod_api::Hooks for Mod {
                 }
                 Flow::Cancel
             }
+            #[cfg(not(target_arch = "wasm32"))]
             "doctor" => {
                 let _ = host.commands().feedback(Text::literal(
                     "Generating troubleshooting information. Please stand by.",
@@ -174,13 +183,15 @@ impl mod_api::Hooks for Mod {
                 let _ = host.commands().feedback(Text::literal(report));
                 Flow::Cancel
             }
+            #[cfg(not(target_arch = "wasm32"))]
             "restart" => {
                 let current = session();
                 if current.state() != session::State::Started {
                     current.stop();
                     let config = current.config();
                     swap_session(config);
-                    session().start_async();
+                    #[cfg(not(target_arch = "wasm32"))]
+            session().start_async();
                 }
                 Flow::Cancel
             }
