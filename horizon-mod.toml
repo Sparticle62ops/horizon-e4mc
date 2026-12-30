@@ -16,6 +16,12 @@ dialtone entries stay config-file entries at config/e4mc/config.json (same field
 defaults as the original's TOML). Commands: /e4mc stop, /e4mc doctor, /e4mc restart
 and /e4mc conninfo <player>, feedback texts from the original's lang file.
 
+Network disclosure: besides the broker and relay traffic above, /e4mc doctor
+fetches https://natives.e4mc.link/doctor-test-target once per run to test
+reachability. Hosting is OFF by default: the session never starts on ordinary
+single-player startup; turn the host_enabled setting on (or run /e4mc restart
+after enabling it) to share a world.
+
 Known seams (engine-stage; tracked):
 - the in-chat domain-assigned message (click-to-copy, click-to-stop) has no surface
   from the session thread; the domain lands in the game log instead.

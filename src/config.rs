@@ -9,6 +9,10 @@ use serde::{Deserialize, Serialize};
 fn d_true() -> bool {
     true
 }
+
+fn d_false() -> bool {
+    false
+}
 fn d_broker_url() -> String {
     "https://broker.e4mc.link/getBestRelay".into()
 }
@@ -40,7 +44,7 @@ pub struct Config {
     #[serde(default = "d_relay_port")]
     pub relay_port: u16,
     /// Whether to enable sharing hosted worlds with e4mc.
-    #[serde(default = "d_true")]
+    #[serde(default = "d_false")]
     pub host_enabled: bool,
     /// Whether to use whitelists on LAN worlds.
     #[serde(default)]
@@ -67,7 +71,7 @@ impl Default for Config {
             broker_url: d_broker_url(),
             relay_host: d_relay_host(),
             relay_port: d_relay_port(),
-            host_enabled: true,
+            host_enabled: false,
             use_whitelist: false,
             local_target: d_local_target(),
             dialtone_host_enabled: false,
