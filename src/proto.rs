@@ -64,6 +64,8 @@ pub fn encode_frame(message: &ServerboundControlMessage) -> Vec<u8> {
 }
 
 // quiclime main.rs recv loop + java decode: read a varint, then that many JSON bytes.
+// quinn is native-build-only (SDK contract: wasm mods have no raw-quic path).
+#[cfg(not(target_arch = "wasm32"))]
 pub async fn decode_frame(
     recv: &mut quinn::RecvStream,
 ) -> Result<ClientboundControlMessage, String> {
